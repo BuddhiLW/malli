@@ -175,7 +175,7 @@
            (or (nil? min) (zero? min))
            (conj nil-gen))
          (into (map #(-coll-gen schema % options))
-               [identity vec eduction #(into-array #?(:clj Object, :cljr Object) %)])
+               [identity vec eduction object-array])
          (conj (-coll-distinct-gen schema set options))
          (cond->
            (and (= :tuple (m/type el))

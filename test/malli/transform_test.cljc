@@ -2,8 +2,8 @@
   (:require [clojure.string :as str]
             [clojure.test :refer [are deftest is testing]]
             [malli.core :as m]
-            [malli.core-test]
             [malli.registry :as mr]
+            [malli.test-schemas :as test-schemas]
             [malli.transform :as mt])
   #?(:clj (:import (java.net URI))))
 
@@ -35,10 +35,10 @@
   (is (= 1 (mt/-string->long 1)))
   (is (= 9007199254740991 (mt/-string->long "9007199254740991")))
   (is (= -9007199254740991 (mt/-string->long "-9007199254740991")))
-  ;; Unfortunately, the number in the CLJ branch here isn't representable in JS 'integers'.
-  (is (= #?(:clj 9007199254740993 :cljs "9007199254740993")
+  ;; Unfortunately, the number in the :default branch here isn't representable in JS 'integers'.
+  (is (= #?(:cljs "9007199254740993" :default 9007199254740993)
          (mt/-string->long "9007199254740993")))
-  (is (= #?(:clj -9007199254740993 :cljs "-9007199254740993")
+  (is (= #?(:cljs "-9007199254740993" :default -9007199254740993)
          (mt/-string->long "-9007199254740993")))
   (is (= "abba" (mt/-string->long "abba"))))
 
@@ -1115,7 +1115,7 @@
       (is (= {:a 8} (m/decode [:map [:a [:ref {:default 8} "bing"]]] {} opts transformer))))))
 
 (deftest type-properties-based-transformations
-  (is (= 12 (m/decode malli.core-test/Over6 "12" mt/string-transformer))))
+  (is (= 12 (m/decode test-schemas/Over6 "12" mt/string-transformer))))
 
 (deftest map-of-json-keys-transform
   (let [schema [:map-of int? uuid?]]

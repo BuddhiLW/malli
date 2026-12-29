@@ -10,6 +10,7 @@
             [malli.impl.util :as miu]
             [malli.registry :as mr]
             [malli.test-macros :refer [when-env]]
+            [malli.test-schemas :refer [Over6 generate-over6 single-arity]]
             [malli.transform :as mt]
             [malli.util :as mu])
   #?@(:cljs []
@@ -2378,19 +2379,6 @@
         (testing "ast"
           (is (= ast (m/ast schema))))))))
 
-(def generate-over6 (gen/large-integer* {:min 7}))
-
-(def Over6
-  (m/-simple-schema
-   {:type :user/over6
-    :pred #(and (int? %) (> % 6))
-    :type-properties {:error/message "should be over 6"
-                      :decode/string mt/-string->long
-                      :json-schema/type "integer"
-                      :json-schema/format "int64"
-                      :json-schema/minimum 6
-                      :gen/gen generate-over6}}))
-
 (deftest custom-simple-type-test
 
   (testing "can be walked"
@@ -2510,10 +2498,6 @@
                          (m/schema [:cat {:registry {::ints [:cat int? [:ref ::ints]]}}
                                     ::ints])
                          false))))
-
-(defn single-arity
-  ([x] x)
-  ([_ _] (m/-fail! ::arity-error)))
 
 (defn validate-times
   "Validate value n times while validation returns `true`,
@@ -3648,13 +3632,17 @@
                                 (update :values dissoc :o)))))
       (is (= ::m/invalid (m/unparse s (update p :values dissoc :o :f)))))))
 
+;; malli.core has no :default printer, as not every platform has print-method
+(def ^:private prints-schemas? #?(:clj true, :cljr true, :cljs true, :default false))
+
 (deftest pr-str-test
-  (testing "print IntoSchema"
-    (is (= "#IntoSchema {:type :and}"
-           (pr-str (m/-and-schema)))))
-  (testing "print Schema"
-    (is (= "[:map [:x :int]]"
-           (pr-str (m/schema [:map [:x :int]]))))))
+  (when prints-schemas?
+    (testing "print IntoSchema"
+      (is (= "#IntoSchema {:type :and}"
+             (pr-str (m/-and-schema)))))
+    (testing "print Schema"
+      (is (= "[:map [:x :int]]"
+             (pr-str (m/schema [:map [:x :int]])))))))
 
 (deftest caching-of-mutable-registries-test
   (testing "pointers cache their children"

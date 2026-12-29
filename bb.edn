@@ -36,6 +36,9 @@
            :extra-paths ["src" "test"]
            :task bb-test-runner/run-tests}
 
+  test-default {:doc "Run the portable tests on the JVM with only the :default reader conditional branches"
+                :task (clojure "-M:test" "-m" "default-branch-test-runner")}
+
   test-docs {:doc "Run README.md based tests"
              :task (do
                      (println "Generating tests from README.md")

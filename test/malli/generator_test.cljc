@@ -7,6 +7,7 @@
             [clojure.test.check.properties :refer [for-all]]
             [malli.core :as m]
             [malli.generator :as mg]
+            [malli.impl.platform :as platform]
             [malli.json-schema-test :as json-schema-test]
             [malli.test-macros :refer [when-env]]
             [malli.util :as mu]
@@ -20,9 +21,9 @@
 
 (deftest generator-test
   (doseq [[?schema _ ?fn] json-schema-test/expectations
-          ;; cljs and ClojureCLR don't have a regex generator :(
-          #?@(:cljs [:when (not= (m/type ?schema) :re)]
-              :cljr [:when (not= (m/type ?schema) :re)])
+          ;; only Clojure has a regex generator :(
+          #?@(:clj []
+              :default [:when (not= (m/type ?schema) :re)])
           :let [f (if ?fn #(%) identity)]]
     (testing (m/form ?schema)
       (testing "generate"
@@ -1136,7 +1137,7 @@
     (is (seq v))))
 
 (deftest comparator-generator-test
-  (doseq [x [0 5 1e16 1e300 #?(:clj Double/MAX_VALUE :cljr Double/MaxValue :cljs js/Number.MAX_VALUE) ##-Inf]
+  (doseq [x [0 5 1e16 1e300 platform/max-double ##-Inf]
           [op x] [[:> x] [:< (- x)]]
           :let [schema [op x]]]
     (testing schema
@@ -1146,7 +1147,7 @@
     (is (thrown? #?(:cljs js/Error, :default Exception) (mg/generate [:> ##Inf])))))
 
 (deftest double-bounds-generator-test
-  (let [max-double #?(:clj Double/MAX_VALUE :cljr Double/MaxValue :cljs js/Number.MAX_VALUE)]
+  (let [max-double platform/max-double]
     (testing "infinite and extreme bounds"
       (doseq [[schema expected]
               [;; #1133

@@ -1,16 +1,7 @@
 (ns malli.parser-test
-  (:require [clojure.string :as str]
-            [clojure.test :refer [are deftest is testing]]
-            [clojure.test.check.generators :as gen]
-            [clojure.walk :as walk]
+  (:require [clojure.test :refer [deftest is testing]]
             [malli.core :as m]
-            [malli.edn :as edn]
-            [malli.generator :as mg]
-            [malli.error :as me]
-            [malli.impl.util :as miu]
-            [malli.registry :as mr]
-            [malli.transform :as mt]
-            [malli.util :as mu]))
+            [malli.generator :as mg]))
 
 (defn simple-parser? [s] (boolean (:simple-parser (m/-parser-info (m/schema s) nil))))
 
@@ -70,7 +61,7 @@
    :tuple
    [:fn {:gen/schema :any} #'any?]
    [:= 42] [:enum 42] [:not= 42] [:< 5] [:> 5] [:<= 5] [:>= 5]
-   #?@(:cljs [] :cljr [] :default [[:re #""]]) ;; no generator in cljs or ClojureCLR
+   #?@(:clj [[:re #""]] :default []) ;; only Clojure has a regex generator
    :nil
    :qualified-symbol
    :uuid

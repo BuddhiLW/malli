@@ -3,23 +3,21 @@
             [clojure.test.check.generators :as gen]
             [clojure.test :refer [deftest is testing]]
             [malli.core :as m]
-            [malli.core-test]
             [malli.json-schema :as json-schema]
+            [malli.test-schemas :as test-schemas]
             [malli.util :as mu]))
 
 (defn transform-and-check [& args]
-  #?(:clj
-     (apply json-schema/transform args)
-     :cljr
-     (apply json-schema/transform args)
-     :cljs
+  #?(:cljs
      (let [out (apply json-schema/transform args)
            ^js ajv (ajv2020.)]
        (when-not (.validateSchema ajv (clj->js out))
          (throw (ex-info "JSON Schema failed validation!" {:schema (first args)
                                                            :json-schema out
                                                            :errors (.-errors ajv)})))
-       out)))
+       out)
+     :default
+     (apply json-schema/transform args)))
 
 (def expectations
   [;; predicates
@@ -143,8 +141,8 @@
       json-schema/JsonSchema
       (-accept [_ _ _] {:type "array"})) {:type "array"}]
    ;; type-properties
-   [malli.core-test/Over6 {:type "integer", :format "int64", :minimum 6}]
-   [[malli.core-test/Over6 {:json-schema/example 42}] {:type "integer", :format "int64", :minimum 6, :example 42}]])
+   [test-schemas/Over6 {:type "integer", :format "int64", :minimum 6}]
+   [[test-schemas/Over6 {:json-schema/example 42}] {:type "integer", :format "int64", :minimum 6, :example 42}]])
 
 (deftest json-schema-test
   (doseq [[schema json-schema] expectations]

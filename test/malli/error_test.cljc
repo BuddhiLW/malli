@@ -1,10 +1,11 @@
 (ns malli.error-test
   (:require [clojure.test :refer [are deftest is testing]]
             [malli.core :as m]
-            [malli.core-test]
             [malli.error :as me]
             [malli.generator :as mg]
+            #?@(:cljs [] :default [[malli.impl.platform :as platform]])
             [malli.test-macros :refer [when-env]]
+            [malli.test-schemas :as test-schemas]
             [malli.util :as mu])
   #?(:cljs (:import (goog Uri))))
 
@@ -29,7 +30,7 @@
               "kikka" "should be an int, was kikka"
               {:errors {'int? {:error/message "fail1", :error/fn (constantly "fail2")}}}]
              ;; type-properties
-             [malli.core-test/Over6 5 "should be over 6"]]]
+             [test-schemas/Over6 5 "should be over 6"]]]
       (is (= message (-> (m/explain schema value) :errors first (me/error-message opts)))))))
 
 (deftest with-spell-checking-test
@@ -460,7 +461,7 @@
 (deftest function-test
   (is (= ["should be a valid function"]
          (-> [:=> [:cat int? int?] int?]
-             (m/explain malli.core-test/single-arity {::m/function-checker mg/function-checker})
+             (m/explain test-schemas/single-arity {::m/function-checker mg/function-checker})
              (me/humanize))))
   (is (= ["should be a valid function"]
          (-> [:=> [:cat int? int?] int?]
@@ -844,10 +845,7 @@
   (is (= ["should not be a simple symbol"] (me/humanize (m/explain [:not simple-symbol?] 'a))))
   (is (= ["should not be a qualified symbol"] (me/humanize (m/explain [:not qualified-symbol?] `a))))
   (is (= ["should not be a uuid"] (me/humanize (m/explain [:not uuid?] (random-uuid)))))
-  (is (= ["should not be a uri"] (me/humanize (m/explain [:not uri?] (#?(:clj java.net.URI.
-                                                                         :cljr System.Uri.
-                                                                         :cljs Uri.
-                                                                         :default (throw (ex-info "Create URI" {})))
+  (is (= ["should not be a uri"] (me/humanize (m/explain [:not uri?] (#?(:cljs Uri. :default platform/parse-uri)
                                                                               "http://asdf.com")))))
   #?@(:cljs [], :default [(is (= ["should not be a decimal"] (me/humanize (m/explain [:not decimal?] 1M))))])
   (is (= ["should not be an inst"] (me/humanize (m/explain [:not inst?] #inst "2018-04-27T18:25:37Z"))))
