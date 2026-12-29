@@ -8,18 +8,16 @@
             [malli.util :as mu]))
 
 (defn transform-and-check [& args]
-  #?(:clj
-     (apply json-schema/transform args)
-     :cljr
-     (apply json-schema/transform args)
-     :cljs
+  #?(:cljs
      (let [out (apply json-schema/transform args)
            ^js ajv (ajv2020.)]
        (when-not (.validateSchema ajv (clj->js out))
          (throw (ex-info "JSON Schema failed validation!" {:schema (first args)
                                                            :json-schema out
                                                            :errors (.-errors ajv)})))
-       out)))
+       out)
+     :default
+     (apply json-schema/transform args)))
 
 (def expectations
   [;; predicates

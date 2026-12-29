@@ -61,7 +61,7 @@
    :tuple
    [:fn {:gen/schema :any} #'any?]
    [:= 42] [:enum 42] [:not= 42] [:< 5] [:> 5] [:<= 5] [:>= 5]
-   #?@(:cljs [] :cljr [] :default [[:re #""]]) ;; no generator in cljs or ClojureCLR
+   #?@(:clj [[:re #""]] :default []) ;; only Clojure has a regex generator
    :nil
    :qualified-symbol
    :uuid

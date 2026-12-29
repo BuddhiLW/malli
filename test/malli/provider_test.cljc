@@ -2,15 +2,14 @@
   (:require [clojure.test :refer [deftest is]]
             [malli.core :as m]
             [malli.provider :as mp]
-            [malli.transform :as mt])
-  #?(:clj (:import (java.util Date))))
+            [malli.transform :as mt]))
 
 (def expectations
   [[:int [1 2 3]]
    [:keyword [:kikka :kukka]]
    [:qualified-keyword [::kikka ::kukka]]
    [:uuid [(random-uuid)]]
-   [inst? [#?(:clj (Date.) :cljr DateTime/UtcNow :cljs (js/Date.))]]
+   [inst? [#inst "2018-04-27T18:25:37Z"]]
    [:any []]
 
    [[:vector :keyword] [[:kikka] [:kukka :kakka]]]

@@ -3632,13 +3632,17 @@
                                 (update :values dissoc :o)))))
       (is (= ::m/invalid (m/unparse s (update p :values dissoc :o :f)))))))
 
+;; malli.core has no :default printer, as not every platform has print-method
+(def ^:private prints-schemas? #?(:clj true, :cljr true, :cljs true, :default false))
+
 (deftest pr-str-test
-  (testing "print IntoSchema"
-    (is (= "#IntoSchema {:type :and}"
-           (pr-str (m/-and-schema)))))
-  (testing "print Schema"
-    (is (= "[:map [:x :int]]"
-           (pr-str (m/schema [:map [:x :int]]))))))
+  (when prints-schemas?
+    (testing "print IntoSchema"
+      (is (= "#IntoSchema {:type :and}"
+             (pr-str (m/-and-schema)))))
+    (testing "print Schema"
+      (is (= "[:map [:x :int]]"
+             (pr-str (m/schema [:map [:x :int]])))))))
 
 (deftest caching-of-mutable-registries-test
   (testing "pointers cache their children"

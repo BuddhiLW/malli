@@ -3,6 +3,7 @@
             [malli.core :as m]
             [malli.error :as me]
             [malli.generator :as mg]
+            #?@(:cljs [] :default [[malli.impl.platform :as platform]])
             [malli.test-macros :refer [when-env]]
             [malli.test-schemas :as test-schemas]
             [malli.util :as mu])
@@ -844,10 +845,7 @@
   (is (= ["should not be a simple symbol"] (me/humanize (m/explain [:not simple-symbol?] 'a))))
   (is (= ["should not be a qualified symbol"] (me/humanize (m/explain [:not qualified-symbol?] `a))))
   (is (= ["should not be a uuid"] (me/humanize (m/explain [:not uuid?] (random-uuid)))))
-  (is (= ["should not be a uri"] (me/humanize (m/explain [:not uri?] (#?(:clj java.net.URI.
-                                                                         :cljr System.Uri.
-                                                                         :cljs Uri.
-                                                                         :default (throw (ex-info "Create URI" {})))
+  (is (= ["should not be a uri"] (me/humanize (m/explain [:not uri?] (#?(:cljs Uri. :default platform/parse-uri)
                                                                               "http://asdf.com")))))
   #?@(:cljs [], :default [(is (= ["should not be a decimal"] (me/humanize (m/explain [:not decimal?] 1M))))])
   (is (= ["should not be an inst"] (me/humanize (m/explain [:not inst?] #inst "2018-04-27T18:25:37Z"))))
