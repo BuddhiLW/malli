@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Runs the portable tests on clojurust. Needs its `cljrs` command on PATH, or in CLJRS:
+#   https://github.com/csm/clojurust
+
+set -eo pipefail
+
+cd "$(dirname "$0")/.."
+
+CLJRS=${CLJRS:-cljrs}
+DEPS=.cljrs-deps
+mkdir -p "$DEPS"
+
+# Test dependencies: name, repo, branch or tag, commit
+dep() {
+	local name=$1 repo=$2 ref=$3 sha=$4
+	if [ ! -d "$DEPS/$name" ]; then
+		git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$ref" "https://github.com/$repo.git" "$DEPS/$name"
+	fi
+	local actual
+	actual=$(git -C "$DEPS/$name" rev-parse HEAD)
+	if [ "$actual" != "$sha" ]; then
+		echo "$name: expected $sha at $ref, got $actual" >&2
+		exit 1
+	fi
+}
+
+# test.check with a clojurust branch, not merged upstream yet
+dep test.check BuddhiLW/test.check feat/cljrs-dialect 4a80b573e1991468cb45d0bd356f8e586974a59b
+dep edamame borkdude/edamame v1.6.44 40c0611bbca3f905674ba71b2aa887ea95e48236
+
+# the TEST_SCI tests need SCI, which clojurust doesn't have
+unset TEST_SCI
+
+SRC=(--src-path src --src-path test
+	--src-path "$DEPS/test.check/src/main/clojure" --src-path "$DEPS/edamame/src")
+
+# Only the list comes from malli.portable-test-runner: its run-tests needs load-string,
+# which clojurust doesn't have yet. So the tests of quoted functions fail here.
+NAMESPACES=${*:-$("$CLJRS" run "${SRC[@]}" /dev/stdin <<-'EOF'
+	(require 'malli.portable-test-runner)
+	(run! println malli.portable-test-runner/test-namespaces)
+EOF
+)}
+
+echo 'Running clojurust tests'
+# shellcheck disable=SC2086
+exec "$CLJRS" test "${SRC[@]}" $NAMESPACES
