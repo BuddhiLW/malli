@@ -9,7 +9,7 @@
             [clojure.string :as str]
             [clojure.tools.reader :as reader]
             [clojure.tools.reader.reader-types :as reader-types])
-  (:import (clojure.lang Compiler)))
+  (:import (clojure.lang Compiler RT)))
 
 (defn- portable-source [ns-sym]
   (let [path (-> (name ns-sym) (str/replace "." "/") (str/replace "-" "_"))]
@@ -36,7 +36,9 @@
               opts {:read-cond :allow, :features #{}, :eof eof}]
           (with-bindings {#'*ns* *ns*
                           #'*file* (str source)
-                          Compiler/SOURCE (.getName (io/file (.getPath source)))}
+                          Compiler/SOURCE (.getName (io/file (.getPath source)))
+                          ;; finds the classes of record literals, as in clojure.core/load
+                          Compiler/LOADER (RT/makeClassLoader)}
             (loop []
               (let [form (reader/read opts in)]
                 (when-not (identical? eof form)
