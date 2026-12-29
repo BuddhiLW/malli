@@ -20,3 +20,4 @@ public/*
 !public/index.html
 .cache
 .cljr-deps
+.cljrs-deps
