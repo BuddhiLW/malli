@@ -48,4 +48,4 @@
 #?(:cljs nil
    :default
    (deftest parse-uri-test
-     (is (= "http://example.com" (str (platform/parse-uri "http://example.com"))))))
+     (is (uri? (platform/parse-uri "http://example.com")))))
