@@ -1,8 +1,8 @@
 (ns malli.swagger-test
   (:require [clojure.test :refer [deftest is testing]]
             [malli.core :as m]
-            [malli.core-test]
             [malli.swagger :as swagger]
+            [malli.test-schemas :as test-schemas]
             [malli.util :as mu]))
 
 (def expectations
@@ -129,8 +129,8 @@
       swagger/SwaggerSchema
       (-accept [_ _ _] {:type "custom"})) {:type "custom"}]
    ;; type-properties
-   [malli.core-test/Over6 {:type "integer", :format "int64", :minimum 6}]
-   [[malli.core-test/Over6 {:json-schema/example 42}] {:type "integer", :format "int64", :minimum 6, :example 42}]])
+   [test-schemas/Over6 {:type "integer", :format "int64", :minimum 6}]
+   [[test-schemas/Over6 {:json-schema/example 42}] {:type "integer", :format "int64", :minimum 6, :example 42}]])
 
 (deftest swagger-test
   (doseq [[schema swagger-schema] expectations]

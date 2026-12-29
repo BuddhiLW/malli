@@ -1,10 +1,10 @@
 (ns malli.error-test
   (:require [clojure.test :refer [are deftest is testing]]
             [malli.core :as m]
-            [malli.core-test]
             [malli.error :as me]
             [malli.generator :as mg]
             [malli.test-macros :refer [when-env]]
+            [malli.test-schemas :as test-schemas]
             [malli.util :as mu])
   #?(:cljs (:import (goog Uri))))
 
@@ -29,7 +29,7 @@
               "kikka" "should be an int, was kikka"
               {:errors {'int? {:error/message "fail1", :error/fn (constantly "fail2")}}}]
              ;; type-properties
-             [malli.core-test/Over6 5 "should be over 6"]]]
+             [test-schemas/Over6 5 "should be over 6"]]]
       (is (= message (-> (m/explain schema value) :errors first (me/error-message opts)))))))
 
 (deftest with-spell-checking-test
@@ -460,7 +460,7 @@
 (deftest function-test
   (is (= ["should be a valid function"]
          (-> [:=> [:cat int? int?] int?]
-             (m/explain malli.core-test/single-arity {::m/function-checker mg/function-checker})
+             (m/explain test-schemas/single-arity {::m/function-checker mg/function-checker})
              (me/humanize))))
   (is (= ["should be a valid function"]
          (-> [:=> [:cat int? int?] int?]

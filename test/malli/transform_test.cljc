@@ -2,8 +2,8 @@
   (:require [clojure.string :as str]
             [clojure.test :refer [are deftest is testing]]
             [malli.core :as m]
-            [malli.core-test]
             [malli.registry :as mr]
+            [malli.test-schemas :as test-schemas]
             [malli.transform :as mt])
   #?(:clj (:import (java.net URI))))
 
@@ -1115,7 +1115,7 @@
       (is (= {:a 8} (m/decode [:map [:a [:ref {:default 8} "bing"]]] {} opts transformer))))))
 
 (deftest type-properties-based-transformations
-  (is (= 12 (m/decode malli.core-test/Over6 "12" mt/string-transformer))))
+  (is (= 12 (m/decode test-schemas/Over6 "12" mt/string-transformer))))
 
 (deftest map-of-json-keys-transform
   (let [schema [:map-of int? uuid?]]

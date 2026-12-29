@@ -3,8 +3,8 @@
             [clojure.test.check.generators :as gen]
             [clojure.test :refer [deftest is testing]]
             [malli.core :as m]
-            [malli.core-test]
             [malli.json-schema :as json-schema]
+            [malli.test-schemas :as test-schemas]
             [malli.util :as mu]))
 
 (defn transform-and-check [& args]
@@ -143,8 +143,8 @@
       json-schema/JsonSchema
       (-accept [_ _ _] {:type "array"})) {:type "array"}]
    ;; type-properties
-   [malli.core-test/Over6 {:type "integer", :format "int64", :minimum 6}]
-   [[malli.core-test/Over6 {:json-schema/example 42}] {:type "integer", :format "int64", :minimum 6, :example 42}]])
+   [test-schemas/Over6 {:type "integer", :format "int64", :minimum 6}]
+   [[test-schemas/Over6 {:json-schema/example 42}] {:type "integer", :format "int64", :minimum 6, :example 42}]])
 
 (deftest json-schema-test
   (doseq [[schema json-schema] expectations]
