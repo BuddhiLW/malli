@@ -59,11 +59,10 @@
   (try (load-ns ns-sym) nil
        (catch Exception e e)))
 
-#_{:clj-kondo/ignore [:macro-as-value]}
 (defn run-tests
-  "Loads and runs `test-namespaces`, or the given ones. Returns the summary of
-  `clojure.test/run-tests`. A namespace that doesn't load counts as an error, and the
-  others still run.
+  "Loads and runs `test-namespaces`, or the given ones, one at a time. Returns the sum
+  of their :test, :pass, :fail and :error counts. A namespace that doesn't load counts
+  as an error, and the others still run.
 
   Options: `:load-ns` loads a namespace by its symbol, `require` by default."
   ([] (run-tests test-namespaces))
@@ -71,7 +70,10 @@
   ([namespaces {:keys [load-ns] :or {load-ns require}}]
    (install-test-eval!)
    (let [errors (into {} (keep (fn [n] (when-let [e (load-error load-ns n)] [n e]))) namespaces)
-         summary (apply t/run-tests (remove errors namespaces))]
+         summary (reduce (fn [acc n] (merge-with + acc (select-keys (t/run-tests n) [:test :pass :fail :error])))
+                         {:test 0, :pass 0, :fail 0, :error (count errors)}
+                         (remove errors namespaces))]
      (doseq [[n e] errors]
        (println "Could not load" (str n ":") (str e)))
-     (update summary :error + (count errors)))))
+     (println "Total:" summary)
+     summary)))
