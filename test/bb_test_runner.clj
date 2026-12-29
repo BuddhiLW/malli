@@ -8,6 +8,7 @@
    [malli.error-test]
    [malli.experimental-test]
    [malli.generator-test]
+   [malli.impl.platform-test]
    [malli.instrument-test]
    [malli.json-schema-test]
    [malli.parser-test]
@@ -27,6 +28,7 @@
          'malli.dot-test
          'malli.error-test
          'malli.experimental-test
+         'malli.impl.platform-test
          'malli.instrument-test
          'malli.json-schema-test
          ;; 'malli.generator-test ;; skipped for now due to test.chuck incompatibility

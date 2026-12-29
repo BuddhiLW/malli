@@ -11,6 +11,7 @@
             [malli.experimental.lite-test]
             [malli.experimental.validate-test]
             [malli.generator-test]
+            [malli.impl.platform-test]
             [malli.json-schema-test]
             [malli.parser-test]
             [malli.plantuml-test]
@@ -56,6 +57,7 @@
     malli.experimental.lite-test
     malli.experimental.validate-test
     malli.generator-test
+    malli.impl.platform-test
     malli.json-schema-test
     malli.parser-test
     malli.plantuml-test
