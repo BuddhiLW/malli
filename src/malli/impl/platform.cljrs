@@ -1,0 +1,45 @@
+(ns ^:no-doc malli.impl.platform
+  "See platform.clj"
+  (:require [clojure.edn :as edn]
+            [clojure.math :as math]
+            [clojure.string :as str]))
+
+(def max-double 1.7976931348623157E308)
+(defn next-up
+  "Smallest double greater than the finite double x, or ##Inf if there is none."
+  [x]
+  (math/next-up (double x)))
+
+;; clojurust has no URI type, so there is nothing to decode to
+(defn parse-uri [s]
+  (throw (ex-info "clojurust has no URI type" {:uri s})))
+
+(defn parse-date [s]
+  ;; #inst needs a colon in the offset, and an offset after a time
+  (let [s (str/replace s #"([+-]\d{2})(\d{2})$" "$1:$2")
+        s (if (re-find #"T[0-9:.]+$" s) (str s "Z") s)]
+    (edn/read-string (str "#inst " (pr-str s)))))
+
+(defn- civil-date
+  "Year, month and day of the days since 1970-01-01.
+  See days_to_civil in https://howardhinnant.github.io/date_algorithms.html"
+  [days]
+  (let [z (+ days 719468)
+        era (math/floor-div z 146097)
+        day-of-era (math/floor-mod z 146097)
+        year-of-era (quot (- (+ (- day-of-era (quot day-of-era 1460)) (quot day-of-era 36524))
+                             (quot day-of-era 146096))
+                          365)
+        day-of-year (- day-of-era (- (+ (* 365 year-of-era) (quot year-of-era 4)) (quot year-of-era 100)))
+        shifted-month (quot (+ (* 5 day-of-year) 2) 153)
+        month (if (< shifted-month 10) (+ shifted-month 3) (- shifted-month 9))]
+    [(cond-> (+ year-of-era (* 400 era)) (<= month 2) inc)
+     month
+     (inc (- day-of-year (quot (+ (* 153 shifted-month) 2) 5)))]))
+
+(defn format-date [x]
+  (let [ms (inst-ms x)
+        [year month day] (civil-date (math/floor-div ms 86400000))
+        ms (math/floor-mod ms 86400000)]
+    (format "%04d-%02d-%02dT%02d:%02d:%02d.%03dZ" year month day
+            (quot ms 3600000) (rem (quot ms 60000) 60) (rem (quot ms 1000) 60) (rem ms 1000))))
